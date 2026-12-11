@@ -60,6 +60,11 @@ const Onboarding = ({ isOpen, onFinish }) => {
             text: t('onboardingToolsText')
         },
         {
+            icon: React.createElement(BookIcon),
+            title: t('onboardingFabulaTitle'),
+            text: t('onboardingFabulaText')
+        },
+        {
             icon: React.createElement(SparklesIcon),
             title: t('onboardingFinishTitle'),
             text: t('onboardingFinishText')

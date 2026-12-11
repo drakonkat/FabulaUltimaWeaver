@@ -522,6 +522,7 @@ export const translations = {
     dontShowAgain: "Don't show this again",
     // Onboarding
     startTutorial: 'Help / Tutorial',
+    fabulaQuickRef: 'Fabula Ultima Quick Reference',
     onboarding: 'Onboarding',
     onboardingWelcomeTitle: "Welcome to The GM's Codex!",
     onboardingWelcomeText: "This quick tutorial will guide you through the main features. Let's get you started on creating epic stories.",
@@ -533,6 +534,8 @@ export const translations = {
     onboardingPlayerText: "In Player mode, create your game session to manage your hero's stats, inventory, and background. You can also keep private notes on NPCs and the story.",
     onboardingToolsTitle: "Helpful Tools at Your Fingertips",
     onboardingToolsText: "Don't forget the utilities! Use the **Dice Roller** for quick checks and the **Battle Map** to visualize tactical encounters. Both are available in the bottom-right corner in GM mode.",
+    onboardingFabulaTitle: "Fabula Ultima: JRPG Adventures",
+    onboardingFabulaText: "For **Fabula Ultima** games, use the **Quick Reference** (book icon in the header) to access core rules at a glance: attributes, checks, resources, combat, bonds, and character creation steps. The guided character creation follows the official 5-level system.",
     onboardingFinishTitle: "You're All Set!",
     onboardingFinishText: "That's the basics. You can re-open this tutorial in any time from the help icon in the header. Now go, weave your adventure!",
     previous: 'Previous',
@@ -1072,6 +1075,7 @@ export const translations = {
     dontShowAgain: 'Non mostrare più',
     // Onboarding
     startTutorial: 'Aiuto / Tutorial',
+    fabulaQuickRef: 'Riferimento Rapido Fabula Ultima',
     onboarding: 'Onboarding',
     onboardingWelcomeTitle: "Benvenuto ne Il Codice del Master!",
     onboardingWelcomeText: "Questo rapido tutorial ti guiderà attraverso le funzionalità principali. Iniziamo a creare storie epiche.",
@@ -1083,6 +1087,8 @@ export const translations = {
     onboardingPlayerText: "In modalità Giocatore, crea la tua sessione di gioco per gestire le statistiche, l'inventario e la storia del tuo eroe. Puoi anche tenere note private su PNG e sulla trama.",
     onboardingToolsTitle: "Strumenti Utili a Portata di Mano",
     onboardingToolsText: "Non dimenticare le utilità! Usa il **Lancio Dadi** per tiri rapidi e la **Mappa Tattica** per visualizzare gli scontri. Entrambi sono disponibili nell'angolo in basso a destra in modalità GM.",
+    onboardingFabulaTitle: "Fabula Ultima: Avventure JRPG",
+    onboardingFabulaText: "Per le partite di **Fabula Ultima**, usa il **Riferimento Rapido** (icona del libro nell'intestazione) per accedere alle regole essenziali: attributi, tiri, risorse, combattimento, legami e passaggi di creazione del personaggio. La creazione guidata segue il sistema ufficiale a 5 livelli.",
     onboardingFinishTitle: "Sei Pronto!",
     onboardingFinishText: "Queste sono le basi. Puoi riaprire questo tutorial in qualsiasi momento dall'icona di aiuto nell'intestazione. Ora vai, e tessi la tua avventura!",
     previous: 'Precedente',
