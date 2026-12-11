@@ -1,8 +1,9 @@
 
 
-import React from 'react';
+import React, { useState } from 'react';
 import LanguageSwitcher from './LanguageSwitcher.js';
 import ThemeSwitcher from './ThemeSwitcher.js';
+import FabulaQuickReference from './FabulaQuickReference.js';
 import { useTranslation } from '../hooks/useTranslation.js';
 
 const SwordIcon = () => React.createElement('svg', { xmlns: "http://www.w3.org/2000/svg", className: "hidden sm:block h-8 w-8 shrink-0 text-[var(--highlight-secondary)]", viewBox: "0 0 24 24", fill: "currentColor", 'aria-hidden': true },
@@ -40,9 +41,21 @@ const QuestionMarkCircleIcon = () => React.createElement('svg', {
     React.createElement('path', { fillRule: "evenodd", d: "M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-8-3a1 1 0 00-1 1v1a1 1 0 102 0V8a1 1 0 00-1-1zm-1 4a1 1 0 100 2h1a1 1 0 100-2H9z", clipRule: "evenodd" })
 );
 
+const BookIcon = () => React.createElement('svg', {
+    xmlns: "http://www.w3.org/2000/svg",
+    viewBox: "0 0 24 24",
+    fill: "none",
+    stroke: "currentColor",
+    strokeWidth: 2,
+    className: "h-6 w-6"
+},
+    React.createElement('path', { strokeLinecap: "round", strokeLinejoin: "round", d: "M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.246 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" })
+);
+
 
 const Header = ({ onBack, showBack, user, onSignOut, onOpenBackupModal, onOpenOnboarding }) => {
   const { t } = useTranslation();
+  const [isQuickRefOpen, setIsQuickRefOpen] = useState(false);
 
   return React.createElement('header', { className: "flex bg-[var(--bg-secondary)]/80 backdrop-blur-sm shadow-lg shadow-[var(--accent-tertiary)]/10 py-3 px-4 sm:px-8 border-b-2 border-[var(--border-accent)] sticky top-0 z-50" },
     React.createElement('div', { className: "container mx-auto flex items-center justify-between" },
@@ -86,6 +99,14 @@ const Header = ({ onBack, showBack, user, onSignOut, onOpenBackupModal, onOpenOn
             },
                 React.createElement(QuestionMarkCircleIcon, null)
             ),
+            React.createElement('button', {
+                onClick: () => setIsQuickRefOpen(true),
+                'aria-label': t('fabulaQuickRef'),
+                title: t('fabulaQuickRef'),
+                className: "text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors"
+            },
+                React.createElement(BookIcon, null)
+            ),
             React.createElement(ThemeSwitcher, null),
             React.createElement(LanguageSwitcher, null),
             user && React.createElement('div', { className: "flex items-center gap-3" },
@@ -97,7 +118,8 @@ const Header = ({ onBack, showBack, user, onSignOut, onOpenBackupModal, onOpenOn
         ),
         React.createElement('div', { className: 'md:hidden w-10' }) // Spacer for mobile
       )
-    )
+    ),
+    React.createElement(FabulaQuickReference, { isOpen: isQuickRefOpen, onClose: () => setIsQuickRefOpen(false) })
   );
 };
 
