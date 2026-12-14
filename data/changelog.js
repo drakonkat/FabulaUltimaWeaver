@@ -1,5 +1,17 @@
 export const changelog = [
   {
+    version: '1.10.0',
+    date: '2026-12-14',
+    en: [
+      "Dice roller: rolling a die now plays a 3D tumbling dice animation (pure CSS 3D cube, no extra libraries) that lands on the rolled face; d6 shows real pips.",
+      "Removed the GitHub Pages workflow: deployments happen only via Coolify (staging on dev, production on main).",
+    ],
+    it: [
+      "Lancio dei dadi: tirare un dado ora mostra un'animazione 3D di un dado che rotola (cubo 3D in puro CSS, senza librerie extra) e si ferma sulla faccia tirata; il d6 mostra i puntini reali.",
+      "Rimossa la GitHub Action per GitHub Pages: i deploy avvengono solo via Coolify (staging su dev, produzione su main).",
+    ],
+  },
+  {
     version: '1.9.0',
     date: '2026-12-14',
     en: [

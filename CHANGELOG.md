@@ -1,5 +1,11 @@
 # Changelog
 
+## v1.10.0 (2026-12-14)
+- Dice roller: rolling a die now plays a 3D tumbling dice animation (pure CSS 3D cube, no extra libraries) that lands on the rolled face; d6 shows real pips.
+- Removed the GitHub Pages workflow: deployments happen only via Coolify (staging on dev, production on main).
+- Lancio dei dadi: tirare un dado ora mostra un'animazione 3D di un dado che rotola (cubo 3D in puro CSS, senza librerie extra) e si ferma sulla faccia tirata; il d6 mostra i puntini reali.
+- Rimossa la GitHub Action per GitHub Pages: i deploy avvengono solo via Coolify (staging su dev, produzione su main).
+
 ## v1.9.0 (2026-12-14)
 - Fabula Ultima only: the game-system picker (D&D) and the 'generic' hero/monster types are removed — every campaign, hero and monster now uses Fabula Ultima (classes, DEX/INS/MIG/WLP, HP/MP/Fabula Points, monster level/rank/species/affinities).
 - AI generation prompts are now Fabula Ultima-specific, including one-shot adventures.
