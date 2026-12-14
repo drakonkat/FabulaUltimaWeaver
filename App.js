@@ -119,9 +119,10 @@ const getDiceBox = async () => {
     if (!diceBoxInstance) {
         const { default: DiceBox } = await import('@3d-dice/dice-box');
         const container = document.createElement('div');
+        container.id = 'dice3d-container';
         container.className = 'dice3d-container';
         document.body.appendChild(container);
-        const box = new DiceBox(container, { assetPath: '/assets/dice-box/' });
+        const box = new DiceBox('#dice3d-container', { assetPath: '/assets/dice-box/' });
         await box.init();
         diceBoxInstance = box;
     }
@@ -138,11 +139,13 @@ const Dice3DOverlay = ({ sides, onDone }) => {
             box = b;
             box.onRollComplete = (results) => {
                 if (cancelled) return;
-                const value = Math.max(1, Math.min(sides, Number(results && results.total) || 1));
+                const group = Array.isArray(results) ? results[0] : results;
+                const raw = group && (group.value ?? group.total);
+                const value = Math.max(1, Math.min(sides, Number(raw) || 1));
                 onDone(value);
             };
             box.clear();
-            box.roll(`d${sides}`);
+            box.roll(`1d${sides}`);
         }).catch(() => {
             // offline / load failure: fall back to an instant random result
             if (!cancelled) onDone(Math.floor(Math.random() * sides) + 1);
