@@ -130,8 +130,9 @@ const getDiceBox = async () => {
 };
 
 // Processes a queue of dice one at a time; stays open until the queue is empty.
-const Dice3DOverlay = ({ queue, onDone }) => {
-    const [rolling, setRolling] = useState(false);
+// The roll effect depends on [head, processed]: appending dice to the queue does NOT
+// restart/cancel the in-flight roll; it only starts the next die when the head changes.
+const Dice3DOverlay = ({ head, remaining, processed, onDone }) => {
     useEffect(() => {
         document.body.classList.add('dice-active');
         return () => {
@@ -140,12 +141,11 @@ const Dice3DOverlay = ({ queue, onDone }) => {
         };
     }, []);
     useEffect(() => {
-        if (rolling || !queue.length) return undefined;
-        const sides = queue[0];
+        if (!head) return undefined;
+        const sides = head;
         let cancelled = false;
-        setRolling(true);
         const safety = setTimeout(() => {
-            if (!cancelled) { setRolling(false); onDone(sides, Math.floor(Math.random() * sides) + 1); }
+            if (!cancelled) onDone(sides, Math.floor(Math.random() * sides) + 1);
         }, 10000);
         getDiceBox().then(box => {
             if (cancelled) return;
@@ -154,25 +154,24 @@ const Dice3DOverlay = ({ queue, onDone }) => {
                 const group = Array.isArray(results) ? results[0] : results;
                 const raw = group && (group.value ?? group.total);
                 const value = Math.max(1, Math.min(sides, Number(raw) || 1));
-                setRolling(false);
                 onDone(sides, value);
             };
             box.clear();
             box.roll(`1d${sides}`);
         }).catch(() => {
-            if (!cancelled) { setRolling(false); onDone(sides, Math.floor(Math.random() * sides) + 1); }
+            if (!cancelled) onDone(sides, Math.floor(Math.random() * sides) + 1);
         });
         return () => { cancelled = true; clearTimeout(safety); };
-    }, [queue, rolling]);
-    const current = queue[0];
+    }, [head, processed]);
     return React.createElement('div', { className: "dice-rolling-label" },
-        current ? `d${current}…${queue.length > 1 ? ` (+${queue.length - 1} in coda)` : ''}` : '');
+        head ? `d${head}…${remaining > 1 ? ` (+${remaining - 1} in coda)` : ''}` : '');
 };
 
 const DiceRoller = () => {
     const [isOpen, setIsOpen] = useState(false);
     const [rolls, setRolls] = useState({});
     const [queue, setQueue] = useState([]);
+    const [processed, setProcessed] = useState(0);
     const node = useRef();
 
     const diceTypes = [4, 6, 8, 10, 12, 20, 100];
@@ -209,6 +208,7 @@ const DiceRoller = () => {
             return { ...prevRolls, [dieKey]: newResults };
         });
         setQueue(q => q.slice(1));
+        setProcessed(p => p + 1);
     };
     
     const handleFabClick = () => {
@@ -231,7 +231,7 @@ const DiceRoller = () => {
     };
     
     return React.createElement('div', { ref: node, className: "fixed bottom-[calc(5rem+env(safe-area-inset-bottom))] md:bottom-6 right-6 z-50 flex flex-col items-end" },
-        queue.length > 0 && React.createElement(Dice3DOverlay, { queue, onDone: handleRollDone }),
+        queue.length > 0 && React.createElement(Dice3DOverlay, { head: queue[0], remaining: queue.length, processed, onDone: handleRollDone }),
         isOpen && React.createElement('div', { className: "flex flex-col items-end gap-2 mb-2 animate-fade-in-up" },
             diceTypes.slice().reverse().map(sides => 
                 React.createElement('div', { key: sides, className: "flex items-center justify-end gap-3" },
