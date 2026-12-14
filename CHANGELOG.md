@@ -1,5 +1,13 @@
 # Changelog
 
+## v1.8.0 (2026-12-14)
+- WebMCP write tools — full CRUD for agents: create/update/delete campaigns, add/update/remove heroes (PCs), monsters, NPCs and chapters, useful links, one-shots, player games and battle maps.
+- New merge_one_shots_into_campaign tool: folds one-shots into a single campaign, kept verbatim as chapters with NPCs/monsters/heroes/links merged and deduped.
+- /webmcp-tools.json and /llms-full.txt now document the complete tool set.
+- Tool WebMCP di scrittura — CRUD completo per gli agenti: crea/aggiorna/elimina campagne, aggiungi/aggiorna/rimuovi eroi (PG), mostri, PNG e capitoli, link utili, one-shot, partite giocatore e mappe da battaglia.
+- Nuovo tool merge_one_shots_into_campaign: piega le one-shot in un'unica campagna, conservate verbatim come capitoli con PNG/mostri/eroi/link uniti e deduplicati.
+- /webmcp-tools.json e /llms-full.txt documentano ora l'intero set di tool.
+
 ## v1.7.0 (2026-12-14)
 - Agent-ready site: /llms.txt, /llms-full.txt and a Markdown version of the home page (/index.md, link rel=alternate), SEO meta + JSON-LD, generated sitemap and environment-aware robots.txt (staging stays noindex).
 - WebMCP: the app registers agent tools in the browser (get_app_info, list/get campaigns and one-shots, export_backup, export_markdown, import_backup), with manifest at /webmcp-tools.json and MCP server card at /.well-known/mcp/server-card.json.

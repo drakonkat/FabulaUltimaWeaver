@@ -76,6 +76,22 @@ Manifest: `/webmcp-tools.json`. Tools:
 | `export_markdown` | — | Markdown summary of all content |
 | `import_backup` | `{ json }` | validates and loads a backup into the app |
 
+Write tools (full CRUD). State is read live from localStorage and persisted on every call;
+each returns `{ ok: true, ... }` or an MCP error:
+
+| Tool | Input | Output |
+| --- | --- | --- |
+| `create_campaign` / `update_campaign` / `delete_campaign` | `{ name, system?, tone? }` / `{ id, name?, system?, tone?, story? }` (`story` merges into `storyData`) / `{ id }` | campaign id |
+| `add_hero` / `update_hero` / `remove_hero` | `{ campaignId, item }` / `{ campaignId, itemId, changes }` / `{ campaignId, itemId }` | hero id |
+| `add_monster` / `update_monster` / `remove_monster` | same shape | monster id |
+| `add_chapter` / `update_chapter` / `remove_chapter` | same shape (`chapters` = one-shots merged into the campaign) | chapter id |
+| `add_npc` / `update_npc` / `remove_npc` | `{ campaignId, name, description? }` / `{ campaignId, npcId? or name?, newName?, description? }` / `{ campaignId, npcId? or name? }` | npc |
+| `add_useful_link` / `remove_useful_link` | `{ ownerType: "campaign"\|"oneShot", ownerId, name?, url }` / `{ ownerType, ownerId, linkId }` | link id |
+| `create_one_shot` / `update_one_shot` / `delete_one_shot` | `{ title }` / `{ id, changes }` / `{ id }` | one-shot id |
+| `merge_one_shots_into_campaign` | `{ campaignId, oneShotIds? }` (omit `oneShotIds` = merge all) | `{ merged, chapters }` |
+| `create_player_game` / `update_player_game` / `delete_player_game` | `{ name }` / `{ id, changes }` / `{ id }` | game id |
+| `delete_map` | `{ id }` | map id |
+
 Tool results use the MCP content shape `{ content: [{ type: "text", text }] }`.
 
 ## 6. Indexing / SEO policy per environment

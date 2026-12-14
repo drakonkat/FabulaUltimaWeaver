@@ -13,7 +13,7 @@ Standards referenced: llms.txt v2.1 (llmstxt.org), Markdown-for-Agents conventio
 | `public/index.md` | Markdown version of `/` (llms.txt `.md` convention) |
 | `vite.config.js` | `agent-site` plugin: emits `robots.txt`, `sitemap.xml`, `.md`, `webmcp-tools.json`, `.well-known/mcp/server-card.json`; injects canonical + `og:url` (+ `meta robots noindex` when staging); `Accept: text/markdown` negotiation in dev/preview |
 | `index.html` | meta description, OG/Twitter, JSON-LD `SoftwareApplication`, `<link rel="alternate" type="text/markdown">`, `<link rel="describedby" href="/llms.txt">`, WebMCP polyfill script |
-| `services/agentTools.js` | WebMCP tool registrations + manifest + `isValidBackup` + `stateToMarkdown` (dependency-free; also imported by `vite.config.js`) |
+| `services/agentTools.js` | WebMCP tool registrations (read + full CRUD write tools, incl. `merge_one_shots_into_campaign`) + manifest + `isValidBackup` + `stateToMarkdown` (dependency-free; also imported by `vite.config.js`) |
 | `App.js` | Registers the WebMCP tools in `AppContent` (state read live from localStorage; load via existing `handleLoadAppState`) |
 | `components/BackupManager.js` + `i18n/locales.js` | New "Download Markdown" backup button (en/it) |
 | `services/agentTools.test.js` | Tests: manifest shape, backup validation, markdown export, no-op registration outside browsers (added to `npm test`) |
