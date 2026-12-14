@@ -93,7 +93,7 @@ export const exampleCampaignData = {
     }
   ],
   gameSettings: {
-    system: "D&D",
+    system: "Fabula Ultima",
     tone: "High Fantasy"
   }
 };

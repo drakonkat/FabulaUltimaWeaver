@@ -1,5 +1,13 @@
 # Changelog
 
+## v1.9.0 (2026-12-14)
+- Fabula Ultima only: the game-system picker (D&D) and the 'generic' hero/monster types are removed — every campaign, hero and monster now uses Fabula Ultima (classes, DEX/INS/MIG/WLP, HP/MP/Fabula Points, monster level/rank/species/affinities).
+- AI generation prompts are now Fabula Ultima-specific, including one-shot adventures.
+- WebMCP tools: create_campaign/update_campaign no longer take a system parameter (always Fabula Ultima).
+- Solo Fabula Ultima: rimossi il selettore di sistema (D&D) e i tipi 'generici' di eroi/mostri — ogni campagna, eroe e mostro usa ora Fabula Ultima (classi, DES/INS/MIG/VOL, PF/PM/Punti Fabula, livello/rango/specie/affinità dei mostri).
+- I prompt di generazione AI sono ora specifici di Fabula Ultima, incluse le one-shot.
+- Tool WebMCP: create_campaign/update_campaign non accettano più un parametro system (sempre Fabula Ultima).
+
 ## v1.8.0 (2026-12-14)
 - WebMCP write tools — full CRUD for agents: create/update/delete campaigns, add/update/remove heroes (PCs), monsters, NPCs and chapters, useful links, one-shots, player games and battle maps.
 - New merge_one_shots_into_campaign tool: folds one-shots into a single campaign, kept verbatim as chapters with NPCs/monsters/heroes/links merged and deduped.

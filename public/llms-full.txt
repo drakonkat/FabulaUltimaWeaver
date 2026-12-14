@@ -81,7 +81,7 @@ each returns `{ ok: true, ... }` or an MCP error:
 
 | Tool | Input | Output |
 | --- | --- | --- |
-| `create_campaign` / `update_campaign` / `delete_campaign` | `{ name, system?, tone? }` / `{ id, name?, system?, tone?, story? }` (`story` merges into `storyData`) / `{ id }` | campaign id |
+| `create_campaign` / `update_campaign` / `delete_campaign` | `{ name, tone? }` / `{ id, name?, tone?, story? }` (`story` merges into `storyData`; system is always Fabula Ultima) / `{ id }` | campaign id |
 | `add_hero` / `update_hero` / `remove_hero` | `{ campaignId, item }` / `{ campaignId, itemId, changes }` / `{ campaignId, itemId }` | hero id |
 | `add_monster` / `update_monster` / `remove_monster` | same shape | monster id |
 | `add_chapter` / `update_chapter` / `remove_chapter` | same shape (`chapters` = one-shots merged into the campaign) | chapter id |

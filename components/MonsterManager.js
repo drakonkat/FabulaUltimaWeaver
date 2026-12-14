@@ -130,7 +130,7 @@ const MonsterManager = ({ monsters, onAddMonster, onUpdateMonster, onRemoveMonst
     const { t, language } = useTranslation();
     const [isFormVisible, setIsFormVisible] = useState(false);
     const [editingMonster, setEditingMonster] = useState(null);
-    const [monsterType, setMonsterType] = useState('generic'); // 'generic' or 'fabula'
+    const [monsterType, setMonsterType] = useState('fabula');
     const [isGenerating, setIsGenerating] = useState(false);
     const [aiInstruction, setAiInstruction] = useState('');
     const [aiError, setAiError] = useState(null);
@@ -160,7 +160,7 @@ const MonsterManager = ({ monsters, onAddMonster, onUpdateMonster, onRemoveMonst
         setName('');
         setAttributes([]);
         setInventory([]);
-        setMonsterType('generic');
+        setMonsterType('fabula');
         setFabulaData({
             level: 5, rank: 'soldier', species: 'beast', traits: '',
             attributes: { dex: 'd8', ins: 'd8', mig: 'd8', wlp: 'd8' },
@@ -193,7 +193,7 @@ const MonsterManager = ({ monsters, onAddMonster, onUpdateMonster, onRemoveMonst
                    specialRules: editingMonster.specialRules || []
                 });
             } else {
-                setMonsterType('generic');
+                setMonsterType('fabula');
                 setAttributes((editingMonster.attributes || []).map(s => ({ ...s, id: crypto.randomUUID() })));
             }
             setIsFormVisible(true);
@@ -460,10 +460,6 @@ const MonsterManager = ({ monsters, onAddMonster, onUpdateMonster, onRemoveMonst
         React.createElement('div', {className: 'flex flex-col sm:flex-row gap-4'},
             React.createElement('div', {className: 'flex-grow'},
                  React.createElement('input', { type: "text", placeholder: t('monsterNamePlaceholder'), value: name, onChange: e => setName(e.target.value), className: "w-full p-2 bg-[var(--bg-secondary)] rounded-md border-2 border-[var(--border-primary)] focus:border-[var(--border-accent-light)] focus:ring-[var(--border-accent-light)]", required: true }),
-            ),
-            React.createElement('select', { 'aria-label': t('characterType'), value: monsterType, onChange: e => setMonsterType(e.target.value), className: "p-2 bg-[var(--bg-secondary)] rounded-md border-2 border-[var(--border-primary)]" },
-                React.createElement('option', { value: 'generic' }, t('generic')),
-                React.createElement('option', { value: 'fabula' }, t('fabulaUltimaCharacter'))
             )
         ),
         

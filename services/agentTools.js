@@ -107,24 +107,24 @@ export function mergeOneShotsIntoCampaign(camp, shots) {
 }
 
 const WRITE_TOOLS = [
-    wtool('create_campaign', 'Create a new empty campaign (storyData null, empty heroes/monsters).', {
+    wtool('create_campaign', 'Create a new empty campaign (Fabula Ultima, storyData null, empty heroes/monsters).', {
         type: 'object',
-        properties: { name: { type: 'string' }, system: { type: 'string' }, tone: { type: 'string' } },
+        properties: { name: { type: 'string' }, tone: { type: 'string' } },
         required: ['name']
-    }, ({ name, system, tone }, s) => {
-        const c = { id: uuid(), name, storyData: null, heroes: [], monsters: [], gameSettings: { system: system || 'Fabula Ultima', tone: tone || 'High Fantasy' }, lastModified: Date.now() };
+    }, ({ name, tone }, s) => {
+        const c = { id: uuid(), name, storyData: null, heroes: [], monsters: [], gameSettings: { system: 'Fabula Ultima', tone: tone || 'High Fantasy' }, lastModified: Date.now() };
         s.campaigns = [...(s.campaigns || []), c];
         return { ok: true, id: c.id, name: c.name };
     }),
-    wtool('update_campaign', 'Update a campaign: name, gameSettings system/tone, and/or "story" fields shallow-merged into storyData (storyName, backgroundStory, previousSituation, masterToRead, worldSituationUpdate, mustCombat, NPC).', {
+    wtool('update_campaign', 'Update a campaign: name, gameSettings tone, and/or "story" fields shallow-merged into storyData (storyName, backgroundStory, previousSituation, masterToRead, worldSituationUpdate, mustCombat, NPC). The game system is always Fabula Ultima.', {
         type: 'object',
-        properties: { id: { type: 'string' }, name: { type: 'string' }, system: { type: 'string' }, tone: { type: 'string' }, story: { type: 'object' } },
+        properties: { id: { type: 'string' }, name: { type: 'string' }, tone: { type: 'string' }, story: { type: 'object' } },
         required: ['id']
-    }, ({ id, name, system, tone, story }, s) => {
+    }, ({ id, name, tone, story }, s) => {
         const c = campOf(s, id); if (typeof c === 'string') return c;
         const next = { ...c, lastModified: Date.now() };
         if (name) next.name = name;
-        if (system || tone) next.gameSettings = { ...(c.gameSettings || {}), ...(system ? { system } : {}), ...(tone ? { tone } : {}) };
+        if (tone) next.gameSettings = { ...(c.gameSettings || {}), system: 'Fabula Ultima', tone };
         if (story) next.storyData = { ...(c.storyData || {}), ...story };
         s.campaigns = mapById(s.campaigns, id, () => next);
         return { ok: true, id };
@@ -343,7 +343,7 @@ const TOOLS = [
             return textResult({
                 name: "The GM's Codex",
                 version: APP_VERSION,
-                description: 'AI assistant for tabletop RPG game masters (Fabula Ultima, D&D 5e, generic fantasy): scenes, NPCs, monsters, one-shots, battle maps, campaign notes. Agents get read AND write (CRUD) tools: create/update/delete campaigns, heroes (PCs), monsters, NPCs, chapters, useful links, one-shots, player games and maps, plus export/import of the full state.',
+                description: 'AI assistant for Game Masters of Fabula Ultima (JRPG-inspired tabletop RPG): scenes, NPCs, monsters, one-shots, battle maps, campaign notes. Agents get read AND write (CRUD) tools: create/update/delete campaigns, heroes (PCs), monsters, NPCs, chapters, useful links, one-shots, player games and maps, plus export/import of the full state.',
                 appType: 'Single-page React app on static hosting. All user data lives in browser localStorage only; nothing is sent to a server except AI prompts to the configured OpenAI-compatible gateway.',
                 modes: ['gm', 'player'],
                 gmViews: ['campaigns', 'one-shots'],

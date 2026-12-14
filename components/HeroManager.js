@@ -41,7 +41,7 @@ const HeroManager = ({ heroes, onAddHero, onUpdateHero, onRemoveHero, gameSystem
     const [isRandomizing, setIsRandomizing] = useState(false);
     
     // Form State
-    const [characterType, setCharacterType] = useState('generic');
+    const [characterType, setCharacterType] = useState('fabulaUltima');
     const [name, setName] = useState('');
     const [gender, setGender] = useState('');
     const [age, setAge] = useState('');
@@ -73,7 +73,7 @@ const HeroManager = ({ heroes, onAddHero, onUpdateHero, onRemoveHero, gameSystem
     };
 
     const resetForm = () => {
-        setCharacterType('generic');
+        setCharacterType('fabulaUltima');
         setName(''); setGender(''); setAge(''); setRace(''); setHeroClass('');
         setClasses([{ id: crypto.randomUUID(), classId: '', level: '1' }]);
         setAppearance(''); setBackground(''); setStatus('Healthy');
@@ -98,7 +98,7 @@ const HeroManager = ({ heroes, onAddHero, onUpdateHero, onRemoveHero, gameSystem
 
     useEffect(() => {
         if (editingHero) {
-            setCharacterType(editingHero.characterType || 'generic');
+            setCharacterType(editingHero.characterType || 'fabulaUltima');
             if (editingHero.characterType === 'fabulaUltima') {
                 if (editingHero.classes && editingHero.classes.length > 0) {
                     setClasses(editingHero.classes.map(c => ({ ...c, id: crypto.randomUUID() })));
@@ -167,7 +167,7 @@ const HeroManager = ({ heroes, onAddHero, onUpdateHero, onRemoveHero, gameSystem
         const randomRace = rand(races);
         const randomClass = rand(classes);
 
-        setCharacterType('generic');
+        setCharacterType('fabulaUltima');
         setName(`${rand(firstNames)} ${rand(lastNames)}`);
         setGender(rand(genders));
         setAge(String(Math.floor(Math.random() * 43) + 18)); // 18-60
@@ -232,7 +232,7 @@ const HeroManager = ({ heroes, onAddHero, onUpdateHero, onRemoveHero, gameSystem
                 };
                 onAddHero(newHero);
             } else {
-                const systemStatsObj = gameSystem === 'D&D' ? template.stats.dd : template.stats.fu;
+                const systemStatsObj = template.stats.fu || template.stats.dd;
                 const statsArray = Object.entries(systemStatsObj).map(([key, value]) => ({ key, value: String(value) }));
                 const defaultHP = [
                     { key: t('maxHP'), value: '10' },
@@ -240,7 +240,7 @@ const HeroManager = ({ heroes, onAddHero, onUpdateHero, onRemoveHero, gameSystem
                 ];
                 
                 const { stats, ...restOfTemplate } = template;
-                onAddHero({ ...restOfTemplate, status: 'Healthy', inventory: [], stats: [...defaultHP, ...statsArray], characterType: 'generic' });
+                onAddHero({ ...restOfTemplate, status: 'Healthy', inventory: [], stats: [...defaultHP, ...statsArray], characterType: 'fabulaUltima' });
             }
         }
         e.target.value = ''; // Reset select
@@ -457,13 +457,6 @@ const HeroManager = ({ heroes, onAddHero, onUpdateHero, onRemoveHero, gameSystem
             )
         ),
         React.createElement('div', { className: 'grid grid-cols-1 md:grid-cols-2 gap-4' },
-            React.createElement('div', { className: 'md:col-span-2' },
-                 React.createElement('label', { htmlFor: 'character-type', className: "block text-sm font-medium text-[var(--accent-primary)] mb-1" }, t('characterType')),
-                 React.createElement('select', { id: 'character-type', value: characterType, onChange: e => setCharacterType(e.target.value), className: "w-full p-2 bg-[var(--bg-secondary)] rounded-md border-2 border-[var(--border-primary)] focus:border-[var(--border-accent-light)]" },
-                    React.createElement('option', { value: 'generic' }, t('generic')),
-                    React.createElement('option', { value: 'fabulaUltima' }, t('fabulaUltimaCharacter'))
-                 )
-            ),
              characterType === 'fabulaUltima' && !editingHero && React.createElement('div', { className: 'md:col-span-2' },
                 React.createElement('button', {
                     type: 'button',

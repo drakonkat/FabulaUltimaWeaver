@@ -20,7 +20,7 @@ const STORY_GENERATION_SCHEMA = {
         properties: {
           name: {
             type: 'string',
-            description: "The full name of the NPC. Should sound like a name from the selected TTRPG's setting (e.g., JRPG-style for Fabula Ultima, classic fantasy for D&D).",
+            description: "The full name of the NPC. Should sound like a JRPG/fantasy name fitting a Fabula Ultima setting.",
           },
           description: {
             type: 'string',
@@ -284,20 +284,9 @@ export const generateStory = async (
 ) => {
   const languageInstruction = language === 'it' ? 'Italian' : 'English';
 
-  let gameSystemInstruction;
-  if (continuationDetails) {
-      if (gameSystem === 'D&D') {
-        gameSystemInstruction = `You are continuing a story for the tabletop RPG 'Dungeons & Dragons' (5th Edition). Your lore and naming conventions should align with settings like the Forgotten Realms.`;
-      } else {
-        gameSystemInstruction = `You are continuing a story for the tabletop RPG 'Fabula Ultima', which is heavily inspired by classic JRPGs.`;
-      }
-  } else {
-       if (gameSystem === 'D&D') {
-        gameSystemInstruction = `You are a creative and expert Dungeon Master for the tabletop RPG 'Dungeons & Dragons' (5th Edition). Your lore and naming conventions should align with settings like the Forgotten Realms.`;
-      } else {
-        gameSystemInstruction = `You are a creative and expert Game Master for the tabletop RPG 'Fabula Ultima', which is heavily inspired by classic JRPGs.`;
-      }
-  }
+  const gameSystemInstruction = continuationDetails
+      ? `You are continuing a story for the tabletop RPG 'Fabula Ultima', which is heavily inspired by classic JRPGs.`
+      : `You are a creative and expert Game Master for the tabletop RPG 'Fabula Ultima', which is heavily inspired by classic JRPGs.`;
   
   const toneInstruction = `The overall tone of the story must be '${campaignTone}'.`;
   const systemInstruction = `${gameSystemInstruction} ${toneInstruction} You must adhere strictly to the provided JSON schema and fill all fields with rich, thematic content. Your entire response, including all text in the JSON output, MUST be in ${languageInstruction}.`;
@@ -549,7 +538,7 @@ export const chatWithNpc = async (npc, chatHistory, language) => {
 export const generateOneShotAdventure = async (params, language) => {
     const languageInstruction = language === 'it' ? 'Italian' : 'English';
 
-    const systemInstruction = `You are a creative and expert Game Master for tabletop RPGs. Your task is to generate a complete, playable, and well-structured one-shot adventure based on the user-provided parameters. You must adhere strictly to the provided JSON schema and fill all fields with rich, thematic content. Your entire response, including all text in the JSON output, MUST be in ${languageInstruction}. The adventure should be coherent, engaging, and ready to be played.`;
+    const systemInstruction = `You are a creative and expert Game Master for the tabletop RPG 'Fabula Ultima' (a JRPG-inspired fantasy system). Your task is to generate a complete, playable, and well-structured one-shot adventure based on the user-provided parameters, following Fabula Ultima conventions: structured scenes, clear stakes and clocks, checks using the DEX/INS/MIG/WLP attributes, HP/MP and Fabula Points, bonds between characters, and monsters with level, rank, species and affinities. You must adhere strictly to the provided JSON schema and fill all fields with rich, thematic content. Your entire response, including all text in the JSON output, MUST be in ${languageInstruction}. The adventure should be coherent, engaging, and ready to be played.`;
     
     const prompt = `
         Please generate a one-shot adventure with the following specifications:
@@ -716,12 +705,12 @@ export function parseMonsterResponse(text, type, current = {}) {
     return { ...current, ...result, type, inventory: result.inventory ?? current.inventory ?? [] };
 }
 
-export const generateMonster = async (prompt, language, type = 'generic', current = null) => {
+export const generateMonster = async (prompt, language, type = 'fabula', current = null) => {
     if (!prompt.trim()) throw new Error('Describe the monster or the changes first.');
     const languageInstruction = language === 'it' ? 'Italian' : 'English';
     const systemInstruction = `You are an expert tabletop RPG game designer. ${type === 'fabula'
         ? "Use Fabula Ultima rules and calculate statistics for the requested level, rank and species."
-        : "Use the existing monster's game system and stat conventions when available; otherwise create a generic fantasy monster. Put descriptions, attacks, abilities and weaknesses in named attributes."}
+        : "Use the existing monster's Fabula Ultima stat conventions (level, rank, species, DEX/INS/MIG/WLP, HP/MP/Init/Def/MDef, affinities, attacks, spells, special rules); otherwise create a Fabula Ultima monster."}
         Return the complete monster matching the JSON schema in ${languageInstruction}.
         When editing, change only what the user requests and preserve all other attributes, abilities and inventory.
         Do not invent or return IDs. Inventory quantities must be strings.`;

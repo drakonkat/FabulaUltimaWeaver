@@ -15,7 +15,6 @@ const PromptInput = ({ onGenerate, isLoading, canGenerate }) => {
   const [prompt, setPrompt] = useState('');
   const [imageFile, setImageFile] = useState();
   const [imagePreview, setImagePreview] = useState();
-  const [gameSystem, setGameSystem] = useState('Fabula Ultima');
   const [campaignTone, setCampaignTone] = useState('High Fantasy');
   const fileInputRef = useRef(null);
 
@@ -44,7 +43,7 @@ const PromptInput = ({ onGenerate, isLoading, canGenerate }) => {
   const handleSubmit = (e) => {
     e.preventDefault();
     if (prompt.trim() && canGenerate) {
-      onGenerate(prompt, imageFile, gameSystem, campaignTone);
+      onGenerate(prompt, imageFile, 'Fabula Ultima', campaignTone);
     }
   };
   
@@ -53,20 +52,7 @@ const PromptInput = ({ onGenerate, isLoading, canGenerate }) => {
   return React.createElement('div', { className: "w-full max-w-4xl mx-auto p-6 bg-[var(--bg-secondary)]/50 rounded-xl shadow-2xl border border-[var(--border-accent)]/50 mt-8" },
     React.createElement('h2', { className: "text-2xl font-bold text-[var(--highlight-secondary)] mb-4 text-center", style: { fontFamily: 'serif' } }, t('startYourSaga')),
     React.createElement('form', { onSubmit: handleSubmit, className: "flex flex-col gap-4" },
-      React.createElement('div', { className: "grid grid-cols-1 md:grid-cols-2 gap-4" },
-        React.createElement('div', null,
-          React.createElement('label', { htmlFor: "game-system", className: "block text-sm font-medium text-[var(--accent-primary)] mb-1" }, t('gameSystem')),
-          React.createElement('select', {
-            id: "game-system",
-            value: gameSystem,
-            onChange: (e) => setGameSystem(e.target.value),
-            disabled: isLoading,
-            className: "w-full p-2 bg-[var(--bg-primary)] rounded-lg border-2 border-[var(--border-secondary)] focus:border-[var(--border-accent-light)] focus:ring-[var(--border-accent-light)]"
-          },
-            React.createElement('option', { value: "Fabula Ultima" }, t('fabulaUltima')),
-            React.createElement('option', { value: "D&D" }, t('dungeonsAndDragons'))
-          )
-        ),
+      React.createElement('div', { className: "grid grid-cols-1 gap-4" },
         React.createElement('div', null,
           React.createElement('label', { htmlFor: "campaign-tone", className: "block text-sm font-medium text-[var(--accent-primary)] mb-1" }, t('campaignTone')),
           React.createElement('select', {

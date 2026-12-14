@@ -61,10 +61,12 @@ const errText = async (name, args) => {
     return r.content[0].text;
 };
 
-// campaign CRUD
-const camp = await okJson('create_campaign', { name: 'Campagna Test', system: 'Fabula Ultima', tone: 'JRPG' });
+// campaign CRUD (system is always Fabula Ultima, no longer a parameter)
+const camp = await okJson('create_campaign', { name: 'Campagna Test', tone: 'JRPG' });
 assert.ok(camp.id);
 assert.equal(state.campaigns.length, 1);
+assert.equal(state.campaigns[0].gameSettings.system, 'Fabula Ultima', 'system is hardcoded to Fabula Ultima');
+assert.equal(state.campaigns[0].gameSettings.tone, 'JRPG');
 assert.equal((await okJson('update_campaign', { id: camp.id, name: 'Renamed', story: { storyName: 'Saga', previousSituation: 'Inizio' } })).ok, true);
 assert.equal(state.campaigns[0].name, 'Renamed');
 assert.equal(state.campaigns[0].storyData.storyName, 'Saga');
