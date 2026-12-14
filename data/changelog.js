@@ -1,5 +1,15 @@
 export const changelog = [
   {
+    version: '1.11.0',
+    date: '2026-12-14',
+    en: [
+      "Dice roller: real 3D polyhedral dice with physics (@3d-dice/dice-box, MIT — BabylonJS), lazy-loaded on first roll so the app stays fast; supports d4–d20 and d100.",
+    ],
+    it: [
+      "Lancio dei dadi: veri dadi poliedrici 3D con fisica (@3d-dice/dice-box, MIT — BabylonJS), caricati solo al primo tiro così l'app resta veloce; supporta d4–d20 e d100.",
+    ],
+  },
+  {
     version: '1.10.0',
     date: '2026-12-14',
     en: [

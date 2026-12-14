@@ -112,50 +112,50 @@ const DiceIcon = ({ isOpen }) => React.createElement('svg', {
     React.createElement('path', { d: "M21 5.00002C21 3.89545 20.1046 3.00002 19 3.00002H5C3.89543 3.00002 3 3.89545 3 5.00002V19C3 20.1046 3.89543 21 5 21H19C20.1046 21 21 20.1046 21 19V5.00002Z M8 13.5C8 14.3284 7.32843 15 6.5 15C5.67157 15 5 14.3284 5 13.5C5 12.6716 5.67157 12 6.5 12C7.32843 12 8 12.6716 8 13.5Z M13 13.5C13 14.3284 12.3284 15 11.5 15C10.6716 15 10 14.3284 10 13.5C10 12.6716 10.6716 12 11.5 12C12.3284 12 13 12.6716 13 13.5Z M13 8.5C13 9.32843 12.3284 10 11.5 10C10.6716 10 10 9.32843 10 8.5C10 7.67157 10.6716 7 11.5 7C12.3284 7 13 7.67157 13 8.5Z M18 13.5C18 14.3284 17.3284 15 16.5 15C15.6716 15 15 14.3284 15 13.5C15 12.6716 15.6716 12 16.5 12C17.3284 12 18 12.6716 18 13.5Z M18 8.5C18 9.32843 17.3284 10 16.5 10C15.6716 10 15 9.32843 15 8.5C15 7.67157 15.6716 7 16.5 7C17.3284 7 18 7.67157 18 8.5Z" })
 );
 
-// 3D dice overlay: a real CSS 3D cube (preserve-3d) that tumbles and lands on the rolled face.
-const D6_PIPS = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
-const D6_FACE_ROT = ['rotateY(0deg)', 'rotateX(90deg)', 'rotateY(90deg)', 'rotateY(-90deg)', 'rotateX(-90deg)', 'rotateY(180deg)']; // faces show 1..6
-const D6_RESULT_ROT = { 1: [-90, 0, 0], 2: [0, 0, 0], 3: [0, 0, -90], 4: [0, 0, 90], 5: [180, 0, 0], 6: [90, 0, 0] }; // rotation that brings that face on top
+// 3D dice overlay: real polyhedral dice with physics via @3d-dice/dice-box (BabylonJS),
+// lazy-loaded on first roll so the initial bundle stays small. Models in /assets/dice-box/.
+let diceBoxInstance = null;
+const getDiceBox = async () => {
+    if (!diceBoxInstance) {
+        const { default: DiceBox } = await import('@3d-dice/dice-box');
+        const container = document.createElement('div');
+        container.className = 'dice3d-container';
+        document.body.appendChild(container);
+        const box = new DiceBox(container, { assetPath: '/assets/dice-box/' });
+        await box.init();
+        diceBoxInstance = box;
+    }
+    return diceBoxInstance;
+};
 
-const Dice3DOverlay = ({ sides, result, type, onDone }) => {
-    const [tf, setTf] = useState(() => `rotateX(${Math.floor(Math.random() * 720)}deg) rotateY(${Math.floor(Math.random() * 720)}deg) rotateZ(${Math.floor(Math.random() * 360)}deg)`);
+const Dice3DOverlay = ({ sides, onDone }) => {
     useEffect(() => {
-        const spins = 2 + Math.floor(Math.random() * 3);
-        let fx, fy, fz;
-        if (sides === 6) {
-            const b = D6_RESULT_ROT[result];
-            fx = b[0] + 360 * spins; fy = b[1] + 360 * (spins - 1); fz = b[2];
-        } else {
-            fx = 360 * spins + Math.floor(Math.random() * 360);
-            fy = 360 * spins + Math.floor(Math.random() * 360);
-            fz = Math.floor(Math.random() * 360);
-        }
-        const t1 = setTimeout(() => setTf(`rotateX(${fx}deg) rotateY(${fy}deg) rotateZ(${fz}deg)`), 60);
-        const t2 = setTimeout(onDone, 1500);
-        return () => { clearTimeout(t1); clearTimeout(t2); };
+        let cancelled = false;
+        let box = null;
+        document.body.classList.add('dice-active');
+        getDiceBox().then(b => {
+            if (cancelled) return;
+            box = b;
+            box.onRollComplete = (results) => {
+                if (cancelled) return;
+                const value = Math.max(1, Math.min(sides, Number(results && results.total) || 1));
+                onDone(value);
+            };
+            box.clear();
+            box.roll(`d${sides}`);
+        }).catch(() => {
+            // offline / load failure: fall back to an instant random result
+            if (!cancelled) onDone(Math.floor(Math.random() * sides) + 1);
+        });
+        const safety = setTimeout(() => { if (!cancelled) onDone(Math.floor(Math.random() * sides) + 1); }, 10000);
+        return () => {
+            cancelled = true;
+            clearTimeout(safety);
+            document.body.classList.remove('dice-active');
+            if (box) { try { box.clear(); } catch { /* noop */ } }
+        };
     }, []);
-    const isD6 = sides === 6;
-    const faces = isD6 ? [1, 2, 3, 4, 5, 6] : Array(6).fill(result);
-    return React.createElement('div', { className: "dice-overlay", onClick: onDone },
-        React.createElement('div', { className: "dice-pop flex flex-col items-center gap-5" },
-            React.createElement('div', { className: "dice-scene" },
-                React.createElement('div', { className: "dice-cube", style: { transform: tf } },
-                    faces.map((v, i) => React.createElement('div', {
-                        key: i,
-                        className: "dice-face",
-                        style: { transform: `${D6_FACE_ROT[i]} translateZ(60px)` }
-                    }, isD6
-                        ? React.createElement('div', { className: "dice-pips" },
-                            Array.from({ length: 9 }, (_, p) => React.createElement('span', { key: p, className: D6_PIPS[v].includes(p) ? 'dice-pip on' : 'dice-pip' })))
-                        : React.createElement('span', { className: "dice-num" }, v)
-                    ))
-                )
-            ),
-            React.createElement('div', {
-                className: `text-3xl font-extrabold ${type === 'crit' ? 'text-[var(--highlight-secondary)]' : type === 'fumble' ? 'text-[var(--danger)]' : 'text-[var(--text-primary)]'}`
-            }, `d${sides}: ${result}`)
-        )
-    );
+    return React.createElement('div', { className: "dice-rolling-label" }, `d${sides}…`);
 };
 
 const DiceRoller = () => {
@@ -181,22 +181,22 @@ const DiceRoller = () => {
     }, []);
 
     const rollDie = (sides) => {
-        const result = Math.floor(Math.random() * sides) + 1;
-        let type = 'normal';
-        if (result === 1) {
-            type = 'fumble';
-        } else if (result === sides) {
-            type = 'crit';
-        }
-        setRolling({ sides, result, type });
+        setRolling({ sides });
     };
 
-    const handleRollDone = () => {
+    const handleRollDone = (value) => {
         if (!rolling) return;
-        const dieKey = `d${rolling.sides}`;
+        const sides = rolling.sides;
+        let type = 'normal';
+        if (value === 1) {
+            type = 'fumble';
+        } else if (value === sides) {
+            type = 'crit';
+        }
+        const dieKey = `d${sides}`;
         setRolls(prevRolls => {
             const currentResults = prevRolls[dieKey] || [];
-            const newResults = [{ result: rolling.result, type: rolling.type }, ...currentResults].slice(0, 10);
+            const newResults = [{ result: value, type }, ...currentResults].slice(0, 10);
             return { ...prevRolls, [dieKey]: newResults };
         });
         setRolling(null);
@@ -222,7 +222,7 @@ const DiceRoller = () => {
     };
     
     return React.createElement('div', { ref: node, className: "fixed bottom-[calc(5rem+env(safe-area-inset-bottom))] md:bottom-6 right-6 z-50 flex flex-col items-end" },
-        rolling && React.createElement(Dice3DOverlay, { sides: rolling.sides, result: rolling.result, type: rolling.type, onDone: handleRollDone }),
+        rolling && React.createElement(Dice3DOverlay, { sides: rolling.sides, onDone: handleRollDone }),
         isOpen && React.createElement('div', { className: "flex flex-col items-end gap-2 mb-2 animate-fade-in-up" },
             diceTypes.slice().reverse().map(sides => 
                 React.createElement('div', { key: sides, className: "flex items-center justify-end gap-3" },
@@ -1541,45 +1541,38 @@ const AppContent = () => {
               .fumble-roll {
                   animation: pop-in 0.3s ease-out forwards, pulse-red 1.5s 0.3s infinite;
               }
-              /* 3D dice overlay */
-              .dice-overlay {
-                  position: fixed; inset: 0; z-index: 100;
-                  background: rgba(0, 0, 0, 0.65);
-                  backdrop-filter: blur(4px);
-                  display: flex; align-items: center; justify-content: center;
-                  animation: fade-in 0.15s ease-out;
+              /* 3D dice overlay (@3d-dice/dice-box, BabylonJS canvas) */
+              .dice3d-container { display: none; }
+              body.dice-active .dice3d-container {
+                  display: block;
+                  position: fixed;
+                  left: 50%; top: 50%;
+                  transform: translate(-50%, -50%);
+                  width: min(72vmin, 480px);
+                  height: min(72vmin, 480px);
+                  z-index: 100;
+                  pointer-events: none;
+                  background: rgba(0, 0, 0, 0.55);
+                  backdrop-filter: blur(3px);
+                  border-radius: 24px;
+                  overflow: hidden;
               }
-              .dice-scene { perspective: 900px; }
-              .dice-cube {
-                  width: 120px; height: 120px; position: relative;
-                  transform-style: preserve-3d;
-                  transition: transform 1.35s cubic-bezier(.15, .85, .25, 1);
+              body.dice-active .dice3d-container canvas {
+                  width: 100% !important;
+                  height: 100% !important;
               }
-              .dice-face {
-                  position: absolute; inset: 0;
-                  background: linear-gradient(145deg, var(--bg-tertiary), var(--bg-secondary));
-                  border: 2px solid var(--border-accent-light);
-                  border-radius: 18px;
-                  display: flex; align-items: center; justify-content: center;
-                  box-shadow: inset 0 0 22px rgba(0, 0, 0, 0.35);
+              .dice-rolling-label {
+                  position: fixed;
+                  left: 50%; bottom: 18%;
+                  transform: translateX(-50%);
+                  z-index: 101;
+                  font-size: 1.6rem;
+                  font-weight: 800;
+                  color: var(--text-primary);
+                  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.8);
+                  animation: fade-in 0.2s ease-out;
+                  pointer-events: none;
               }
-              .dice-pips {
-                  display: grid; grid-template-columns: repeat(3, 1fr);
-                  gap: 6px; width: 72px; height: 72px;
-              }
-              .dice-pip { width: 100%; aspect-ratio: 1; border-radius: 9999px; }
-              .dice-pip.on {
-                  background: var(--text-primary);
-                  box-shadow: 0 0 6px rgba(255, 255, 255, 0.5);
-              }
-              .dice-num { font-size: 2.4rem; font-weight: 800; color: var(--text-primary); }
-              @keyframes dice-hop {
-                  0% { transform: translateY(0) scale(1); }
-                  40% { transform: translateY(-46px) scale(1.06); }
-                  70% { transform: translateY(6px) scale(0.98); }
-                  100% { transform: translateY(0) scale(1); }
-              }
-              .dice-pop { animation: dice-hop 1.4s ease-in-out; }
             `,
           }
       })

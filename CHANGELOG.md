@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.11.0 (2026-12-14)
+- Dice roller: real 3D polyhedral dice with physics (@3d-dice/dice-box, MIT — BabylonJS), lazy-loaded on first roll so the app stays fast; supports d4–d20 and d100.
+- Lancio dei dadi: veri dadi poliedrici 3D con fisica (@3d-dice/dice-box, MIT — BabylonJS), caricati solo al primo tiro così l'app resta veloce; supporta d4–d20 e d100.
+
 ## v1.10.0 (2026-12-14)
 - Dice roller: rolling a die now plays a 3D tumbling dice animation (pure CSS 3D cube, no extra libraries) that lands on the rolled face; d6 shows real pips.
 - Removed the GitHub Pages workflow: deployments happen only via Coolify (staging on dev, production on main).

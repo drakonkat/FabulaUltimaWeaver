@@ -1,7 +1,7 @@
 {
   "name": "the-gms-codex",
   "private": true,
-  "version": "1.10.0",
+  "version": "1.11.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -11,6 +11,7 @@
     "test": "node services/aiClient.test.js && node services/monster.test.js && node services/adventureQuestions.test.js && node components/UsefulLinks.test.js && node services/dungeon.test.js && node services/agentTools.test.js"
   },
   "dependencies": {
+    "@3d-dice/dice-box": "^1.1.4",
     "jwt-decode": "^4.0.0",
     "pdf-lib": "^1.17.1",
     "react": "^19.1.0",
