@@ -25,6 +25,7 @@ import MainViewSwitcher from './components/MainViewSwitcher.js';
 import CampaignNameEditor from './components/CampaignNameEditor.js';
 import UsefulLinks from './components/UsefulLinks.js';
 import BattleMapManager from './components/BattleMapManager.js';
+import { registerAgentTools } from './services/agentTools.js';
 
 
 // START: Confirmation Modal
@@ -961,7 +962,23 @@ const AppContent = () => {
         setError(t('errorInvalidData'));
     }
   }, [t, setTheme]);
-  
+
+  // Expose WebMCP tools to browser agents (document.modelContext / navigator.modelContext).
+  // State is read from localStorage on each call, so agents always see the latest data.
+  useEffect(() => {
+    const storageKey = isAnonymousMode ? 'gmsCodexState_anonymous' : (user ? `gmsCodexState_${user.sub}` : null);
+    if (!storageKey) return undefined;
+    const getState = () => {
+      try {
+        const raw = localStorage.getItem(storageKey);
+        return raw ? JSON.parse(raw) : null;
+      } catch (e) {
+        return null;
+      }
+    };
+    return registerAgentTools({ getState, loadState: handleLoadAppState });
+  }, [user, isAnonymousMode, handleLoadAppState]);
+
   const canCreateCampaign = useMemo(() => {
     if (isAnonymousMode) return true;
     return appState.campaigns.length < MAX_CAMPAIGNS;

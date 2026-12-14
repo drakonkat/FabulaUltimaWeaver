@@ -1,0 +1,102 @@
+# The GM's Codex — full guide for agents
+
+Everything an AI agent needs to understand and use this site. Short version: [llms.txt](/llms.txt).
+
+## 1. What this is
+
+The GM's Codex is a single-page React (Vite) app deployed as a **static site** (Coolify, Nixpacks, `npm run build` → `dist/`). There is **no backend in production**: a legacy `server/` directory exists in the repo but is not deployed. All user data lives in browser `localStorage`; the only outbound calls are AI prompts to an OpenAI-compatible gateway configured at build time (`VITE_AI_BASE_URL`, `VITE_AI_API_KEY`, `VITE_AI_MODEL`).
+
+- Production: `https://gmcodex.tnl.one` (branch `main`, indexable).
+- Staging: `https://staging.gmcodex.tnl.one` (branch `dev`, auto-deploy on push, **noindex**).
+- Source: https://github.com/drakonkat/FabulaUltimaWeaver
+
+## 2. Machine-readable endpoints (static files in `dist/`)
+
+| Path | Content |
+| --- | --- |
+| `/llms.txt` | llms.txt v2.1 index of this site (starts with H1) |
+| `/llms-full.txt` | This file |
+| `/index.md`, `/.md` | Markdown version of `/` (llms.txt `.md` convention) |
+| `/webmcp-tools.json` | Manifest of the in-browser WebMCP tools (generated from `services/agentTools.js`) |
+| `/.well-known/mcp/server-card.json` | MCP discovery card, `transport: "webmcp"` |
+| `/robots.txt` | `Disallow: /` on staging (NOINDEX), `Allow: /` + Sitemap on production |
+| `/sitemap.xml` | URL list (generated at build with the deploy URL) |
+
+The HTML `<head>` of `/` carries: meta description, Open Graph / Twitter cards, JSON-LD
+`SoftwareApplication`, `<link rel="canonical">`, `<link rel="alternate" type="text/markdown" href="/index.md">`
+and `<link rel="describedby" type="text/markdown" href="/llms.txt">`. On staging it also
+carries `<meta name="robots" content="noindex, nofollow">`.
+
+Markdown-for-Agents mechanisms (https://keep.md/tools/markdown-for-agents): on a static
+host the `.md` variant and the `<link rel="alternate">` tag are served as files; the
+`Accept: text/markdown` negotiation and `Link:`/`Vary: Accept` headers are implemented in
+the Vite dev/preview server (`vite.config.js`, `agent-site` plugin) — on the production
+static host, request `/index.md` directly.
+
+## 3. State model (localStorage)
+
+Key: `gmsCodexState_anonymous` (anonymous mode) or `gmsCodexState_<google-sub>`.
+Shape (state `version: 8`):
+
+```json
+{
+  "version": 8,
+  "campaigns": [{ "id", "name", "system", "tone", "heroes": [], "monsters": [], "scenes": [], "notes": [], "links": [], "lastModified" }],
+  "oneShots": [{ "id", "title", "...": "..." }],
+  "playerGames": [{ "id", "name", "monsters": [], "notes": [] }],
+  "maps": [{ "id", "name", "floors": [] }],
+  "hasCompletedOnboarding": false,
+  "hasCompletedMapTutorial": false,
+  "usage": { "promptsToday": 0, "lastPromptDate": "YYYY-MM-DD" },
+  "theme": "dark"
+}
+```
+
+## 4. Import / export (backup format)
+
+- Export JSON: Backup modal → "Copy Backup" / "Download Backup File" (`the_gms_codex_backup.json`), or the `export_backup` WebMCP tool.
+- Export Markdown summary: Backup modal → "Download Markdown", or the `export_markdown` tool.
+- Import: Backup modal → "Restore from File" / paste, or the `import_backup` tool.
+- Validation rule (same everywhere): parsed JSON must be an object with numeric
+  `version >= 3`, a `campaigns` array and a `usage` object (`services/agentTools.js` → `isValidBackup`).
+
+## 5. WebMCP tools (in-browser MCP)
+
+The app registers these tools on `document.modelContext.registerTool` (W3C WebMCP;
+`navigator.modelContext` on earlier implementations; `@w3c/webmcp-polyfill` is loaded for
+browsers without native support). Feature-detected, so nothing breaks where unsupported.
+Manifest: `/webmcp-tools.json`. Tools:
+
+| Tool | Input | Output |
+| --- | --- | --- |
+| `get_app_info` | — | name, version, modes, endpoints, content counts |
+| `list_campaigns` / `list_one_shots` / `list_player_games` / `list_maps` | — | id/name/system/tone/lastModified summaries |
+| `get_campaign` / `get_one_shot` | `{ id }` | full entity JSON |
+| `export_backup` | — | full state as JSON string (importable) |
+| `export_markdown` | — | Markdown summary of all content |
+| `import_backup` | `{ json }` | validates and loads a backup into the app |
+
+Tool results use the MCP content shape `{ content: [{ type: "text", text }] }`.
+
+## 6. Indexing / SEO policy per environment
+
+Decided at build time in `vite.config.js` (`agent-site` plugin):
+
+- `NOINDEX=true` env (set on the staging Coolify app) or a non-`main` `COOLIFY_BRANCH` →
+  `robots.txt` = `Disallow: /` and `<meta name="robots" content="noindex, nofollow">` in `index.html`.
+- Otherwise (production, `main`) → `robots.txt` = `Allow: /` + `Sitemap:`, canonical/OG URL
+  from `SITE_URL` / `COOLIFY_FQDN` / `COOLIFY_URL` (fallback `https://gmcodex.tnl.one`),
+  plus `sitemap.xml`.
+
+## 7. Verify
+
+```bash
+curl -s https://staging.gmcodex.tnl.one/llms.txt | head
+curl -s https://staging.gmcodex.tnl.one/robots.txt          # staging: Disallow
+curl -s https://staging.gmcodex.tnl.one/index.md | head
+curl -s https://staging.gmcodex.tnl.one/webmcp-tools.json
+curl -sI https://staging.gmcodex.tnl.one/ | grep -i content-type
+curl -s https://staging.gmcodex.tnl.one/ | grep -o 'name="robots"[^>]*'   # staging: noindex
+# dev/preview only: content negotiation
+curl -s -H 'Accept: text/markdown' http://localhost:4173/ | head
+```

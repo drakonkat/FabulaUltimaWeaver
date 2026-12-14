@@ -1,5 +1,13 @@
 # Changelog
 
+## v1.7.0 (2026-12-14)
+- Agent-ready site: /llms.txt, /llms-full.txt and a Markdown version of the home page (/index.md, link rel=alternate), SEO meta + JSON-LD, generated sitemap and environment-aware robots.txt (staging stays noindex).
+- WebMCP: the app registers agent tools in the browser (get_app_info, list/get campaigns and one-shots, export_backup, export_markdown, import_backup), with manifest at /webmcp-tools.json and MCP server card at /.well-known/mcp/server-card.json.
+- Backup: new Download Markdown button exports a readable .md summary of your content.
+- Sito pronto per gli agenti: /llms.txt, /llms-full.txt e versione Markdown della home (/index.md, link rel=alternate), meta SEO + JSON-LD, sitemap generata e robots.txt in base all'ambiente (lo staging resta noindex).
+- WebMCP: l'app registra tool per agenti nel browser (get_app_info, elenco/dettaglio di campagne e one-shot, export_backup, export_markdown, import_backup), con manifest su /webmcp-tools.json e server card MCP su /.well-known/mcp/server-card.json.
+- Backup: nuovo pulsante Scarica Markdown esporta un riepilogo .md leggibile dei tuoi contenuti.
+
 ## v1.6.0 (2026-10-26)
 - Resize one-shot text boxes vertically to read and edit longer content.
 - Add named, clickable useful links at the top of campaigns and one-shots; links are saved with the adventure and included in backups.

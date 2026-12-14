@@ -1,0 +1,18 @@
+# The GM's Codex
+
+> Browser-based AI assistant for tabletop RPG game masters (Fabula Ultima, D&D 5e, generic fantasy): generate scenes, NPCs, monsters, one-shot adventures, battle maps and keep campaigns consistent. Single-page React app served as a static site; all user data stays in the browser (localStorage) and can be exported/imported as a JSON backup.
+
+Machine-readable entry points are listed below. Append `.md` to a page URL for its Markdown version (e.g. `/index.md`); the HTML head also advertises it via `<link rel="alternate" type="text/markdown">` and `/llms.txt` via `rel="describedby"`.
+
+## Agent interfaces
+
+- [llms-full.txt](/llms-full.txt): Complete agent guide — architecture, data model, backup format, WebMCP tools, endpoints, indexing policy.
+- [index.md](/index.md): Markdown version of the home page.
+- [webmcp-tools.json](/webmcp-tools.json): Manifest of the WebMCP tools the app registers in the browser (`document.modelContext.registerTool`).
+- [.well-known/mcp/server-card.json](/.well-known/mcp/server-card.json): MCP discovery card (transport `webmcp`; static hosting has no server-side MCP endpoint).
+- [robots.txt](/robots.txt): Crawl policy. Staging deployments are `noindex`.
+- [sitemap.xml](/sitemap.xml): URL list.
+
+## Source
+
+- [GitHub repository](https://github.com/drakonkat/FabulaUltimaWeaver): Source code, README and changelog.

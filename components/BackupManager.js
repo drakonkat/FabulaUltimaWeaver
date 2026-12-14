@@ -2,6 +2,7 @@
 
 import React, { useState, useRef } from 'react';
 import { useTranslation } from '../hooks/useTranslation.js';
+import { stateToMarkdown } from '../services/agentTools.js';
 
 const ClipboardIcon = () => React.createElement('svg', { xmlns: "http://www.w3.org/2000/svg", className: "h-5 w-5 mr-2", viewBox: "0 0 20 20", fill: "currentColor" },
     React.createElement('path', { d: "M8 3a1 1 0 011-1h2a1 1 0 110 2H9a1 1 0 01-1-1z" }),
@@ -38,6 +39,18 @@ const BackupManager = ({ appState, onLoad }) => {
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.download = `the_gms_codex_backup.json`;
+        a.href = url;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+    };
+
+    const handleDownloadMarkdown = () => {
+        const blob = new Blob([stateToMarkdown(appState)], { type: 'text/markdown' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.download = `the_gms_codex_backup.md`;
         a.href = url;
         document.body.appendChild(a);
         a.click();
@@ -105,6 +118,13 @@ const BackupManager = ({ appState, onLoad }) => {
                 },
                     React.createElement(DownloadIcon, null),
                     t('downloadFile')
+                ),
+                React.createElement('button', {
+                    onClick: handleDownloadMarkdown,
+                    className: "flex items-center justify-center px-4 py-2 w-full rounded-lg bg-purple-600 hover:bg-purple-700 text-white transition-colors duration-300"
+                },
+                    React.createElement(DownloadIcon, null),
+                    t('downloadMarkdown')
                 )
             ),
             React.createElement('div', { className: "flex flex-col gap-3" },
