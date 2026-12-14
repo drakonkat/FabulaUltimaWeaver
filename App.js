@@ -129,42 +129,50 @@ const getDiceBox = async () => {
     return diceBoxInstance;
 };
 
-const Dice3DOverlay = ({ sides, onDone }) => {
+// Processes a queue of dice one at a time; stays open until the queue is empty.
+const Dice3DOverlay = ({ queue, onDone }) => {
+    const [rolling, setRolling] = useState(false);
     useEffect(() => {
-        let cancelled = false;
-        let box = null;
         document.body.classList.add('dice-active');
-        getDiceBox().then(b => {
+        return () => {
+            document.body.classList.remove('dice-active');
+            if (diceBoxInstance) { try { diceBoxInstance.clear(); } catch { /* noop */ } }
+        };
+    }, []);
+    useEffect(() => {
+        if (rolling || !queue.length) return undefined;
+        const sides = queue[0];
+        let cancelled = false;
+        setRolling(true);
+        const safety = setTimeout(() => {
+            if (!cancelled) { setRolling(false); onDone(sides, Math.floor(Math.random() * sides) + 1); }
+        }, 10000);
+        getDiceBox().then(box => {
             if (cancelled) return;
-            box = b;
             box.onRollComplete = (results) => {
                 if (cancelled) return;
                 const group = Array.isArray(results) ? results[0] : results;
                 const raw = group && (group.value ?? group.total);
                 const value = Math.max(1, Math.min(sides, Number(raw) || 1));
-                onDone(value);
+                setRolling(false);
+                onDone(sides, value);
             };
             box.clear();
             box.roll(`1d${sides}`);
         }).catch(() => {
-            // offline / load failure: fall back to an instant random result
-            if (!cancelled) onDone(Math.floor(Math.random() * sides) + 1);
+            if (!cancelled) { setRolling(false); onDone(sides, Math.floor(Math.random() * sides) + 1); }
         });
-        const safety = setTimeout(() => { if (!cancelled) onDone(Math.floor(Math.random() * sides) + 1); }, 10000);
-        return () => {
-            cancelled = true;
-            clearTimeout(safety);
-            document.body.classList.remove('dice-active');
-            if (box) { try { box.clear(); } catch { /* noop */ } }
-        };
-    }, []);
-    return React.createElement('div', { className: "dice-rolling-label" }, `d${sides}…`);
+        return () => { cancelled = true; clearTimeout(safety); };
+    }, [queue, rolling]);
+    const current = queue[0];
+    return React.createElement('div', { className: "dice-rolling-label" },
+        current ? `d${current}…${queue.length > 1 ? ` (+${queue.length - 1} in coda)` : ''}` : '');
 };
 
 const DiceRoller = () => {
     const [isOpen, setIsOpen] = useState(false);
     const [rolls, setRolls] = useState({});
-    const [rolling, setRolling] = useState(null);
+    const [queue, setQueue] = useState([]);
     const node = useRef();
 
     const diceTypes = [4, 6, 8, 10, 12, 20, 100];
@@ -184,12 +192,10 @@ const DiceRoller = () => {
     }, []);
 
     const rollDie = (sides) => {
-        setRolling({ sides });
+        setQueue(q => [...q, sides]);
     };
 
-    const handleRollDone = (value) => {
-        if (!rolling) return;
-        const sides = rolling.sides;
+    const handleRollDone = (sides, value) => {
         let type = 'normal';
         if (value === 1) {
             type = 'fumble';
@@ -202,7 +208,7 @@ const DiceRoller = () => {
             const newResults = [{ result: value, type }, ...currentResults].slice(0, 10);
             return { ...prevRolls, [dieKey]: newResults };
         });
-        setRolling(null);
+        setQueue(q => q.slice(1));
     };
     
     const handleFabClick = () => {
@@ -225,7 +231,7 @@ const DiceRoller = () => {
     };
     
     return React.createElement('div', { ref: node, className: "fixed bottom-[calc(5rem+env(safe-area-inset-bottom))] md:bottom-6 right-6 z-50 flex flex-col items-end" },
-        rolling && React.createElement(Dice3DOverlay, { sides: rolling.sides, onDone: handleRollDone }),
+        queue.length > 0 && React.createElement(Dice3DOverlay, { queue, onDone: handleRollDone }),
         isOpen && React.createElement('div', { className: "flex flex-col items-end gap-2 mb-2 animate-fade-in-up" },
             diceTypes.slice().reverse().map(sides => 
                 React.createElement('div', { key: sides, className: "flex items-center justify-end gap-3" },
