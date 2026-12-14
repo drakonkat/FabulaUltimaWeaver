@@ -12,12 +12,11 @@ const { version } = JSON.parse(readFileSync(new URL('./package.json', import.met
 // - production (branch main) is indexable and gets a sitemap.
 const noindex = process.env.NOINDEX === 'true'
     || (!!process.env.COOLIFY_BRANCH && process.env.COOLIFY_BRANCH !== 'main');
-const siteUrl = (
-    process.env.SITE_URL
-    || (process.env.COOLIFY_URL && `https://${process.env.COOLIFY_URL}`)
+const rawSiteUrl = process.env.SITE_URL
+    || process.env.COOLIFY_URL
     || (process.env.COOLIFY_FQDN && `https://${process.env.COOLIFY_FQDN}`)
-    || 'https://gmcodex.tnl.one'
-).replace(/\/+$/, '');
+    || 'https://gmcodex.tnl.one';
+const siteUrl = (rawSiteUrl.startsWith('http') ? rawSiteUrl : `https://${rawSiteUrl}`).replace(/\/+$/, '');
 const buildDate = new Date().toISOString().slice(0, 10);
 
 const robotsTxt = noindex
